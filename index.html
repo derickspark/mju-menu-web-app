@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>명지대 학생회관 식단</title>
+  <!--
+    이 간단한 모바일 웹 앱은 명지대학교 학생회관 식당의 공개된 주간 메뉴를 기반으로
+    오늘 날짜의 식단을 표시합니다.  공용 자료에 따르면 학생회관 식당은 평일에만
+    운영되며 주말에는 메뉴가 없음을 명시하고 있습니다【743850745240115†L488-L504】.
+  -->
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f7f7f7;
+      color: #333;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 16px;
+    }
+    .date {
+      font-size: 1.2em;
+      color: #666;
+    }
+    .title {
+      font-size: 1.6em;
+      margin-top: 8px;
+    }
+    .items {
+      margin-top: 12px;
+    }
+    .item {
+      font-size: 0.95em;
+      margin-left: 16px;
+      line-height: 1.4;
+    }
+    .no-menu {
+      font-size: 0.95em;
+      margin-top: 12px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="date" class="date"></div>
+    <div id="title" class="title"></div>
+    <div id="items" class="items"></div>
+    <div id="noMenu" class="no-menu" style="display:none;">오늘은 식단이 없습니다.</div>
+  </div>
+
+  <script>
+    (function() {
+      // 메뉴 데이터: 학교 식단표에서 발췌한 2025년 8월 셋째·넷째 주 평일 점심메뉴【743850745240115†L494-L544】【141101410227566†L14-L63】.
+      const menuData = {
+        "2025-08-18": { title: "부대찌개", items: ["쌀밥", "떡갈비마늘볶음", "건파래볶음", "숙주나물무침", "깍두기"] },
+        "2025-08-19": { title: "제육볶음", items: ["쌀밥", "콩나물국", "두부조림", "양념깻잎지", "배추김치"] },
+        "2025-08-20": { title: "순살돈가스&소스", items: ["쌀밥", "순두부찌개", "쥬키니호박볶음", "삼색겨자냉채", "배추김치"] },
+        "2025-08-21": { title: "카레라이스", items: ["맑은우동국물", "비엔나야채볶음", "치커리생채", "배추김치", "요구르트"] },
+        "2025-08-22": { title: "육개장", items: ["쌀밥", "생선가스&머스타드", "두부브로콜리무침", "콩자반", "배추김치"] },
+        "2025-08-25": { title: "치즈돈가스", items: ["쌀밥", "김치콩나물국", "막국수야채무침", "미역줄기팽이볶음", "깍두기"] },
+        "2025-08-26": { title: "김치볶음밥", items: ["미역국", "꽈배기", "비엔나야채볶음", "그린샐러드", "깍두기"] },
+        "2025-08-27": { title: "돈육김치볶음&온두부", items: ["쌀밥", "어묵무국", "한식잡채", "해초무침", "깍두기"] },
+        "2025-08-28": { title: "사골우거지탕", items: ["쌀밥", "동그랑땡조림", "두부조림", "부추겉절이", "배추김치"] },
+        "2025-08-29": { title: "마파두부", items: ["쌀밥", "부추달걀국", "감자볼튀김&케찹", "햄느타리볶음", "배추김치"] }
+      };
+
+      // 현재 시간을 한국/서울 시간대로 변환
+      const now = new Date();
+      const seoul = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+      const year = seoul.getFullYear();
+      const month = String(seoul.getMonth() + 1).padStart(2, '0');
+      const day = String(seoul.getDate()).padStart(2, '0');
+      const isoDate = `${year}-${month}-${day}`;
+
+      // 날짜를 한국어 표기로 변환 (예: "2025년 8월 24일 (일)")
+      const koreanDate = seoul.toLocaleDateString('ko-KR', {
+        year: 'numeric', month: 'long', day: 'numeric', weekday: 'short'
+      });
+      document.getElementById('date').textContent = koreanDate;
+
+      // 메뉴를 찾아 표시.  없으면 휴무 메시지를 표시한다.
+      const menu = menuData[isoDate];
+      if (menu) {
+        document.getElementById('title').textContent = menu.title;
+        menu.items.forEach(function(item) {
+          const div = document.createElement('div');
+          div.className = 'item';
+          div.textContent = '\u2022 ' + item;
+          document.getElementById('items').appendChild(div);
+        });
+      } else {
+        document.getElementById('title').textContent = '등록된 식단이 없습니다.';
+        document.getElementById('noMenu').style.display = 'block';
+      }
+    })();
+  </script>
+</body>
+</html>
